@@ -2046,15 +2046,19 @@ function playSound(kind) {
       sndOut.connect(comp); comp.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
+    // 2026-11-29 砦の共通の音の決まり: よく鳴る音は毎回少し音程を揺らす／1問できた音は続けるほど1段ずつ上がる
+    const jit = r => 1 + (Math.random() * 2 - 1) * r;
     if (kind === 'key') {            // 木のキーを軽くたたいた音
-      sndNote(1320, 0, 0.05, 0.07, 'triangle', 0.7);
+      const j = jit(0.03);
+      sndNote(1320 * j, 0, 0.05, 0.07, 'triangle', 0.7);
       sndNote(660, 0, 0.04, 0.04, 'sine');
     } else if (kind === 'miss') {     // 低くやわらかい音（責める音にしない）
       sndNote(262, 0, 0.16, 0.12, 'triangle', 0.85);
-    } else if (kind === 'done') {     // ド・ミ
-      sndNote(1047, 0, 0.32, 0.10, 'triangle');
-      sndNote(1319, 0.09, 0.42, 0.10, 'triangle');
-      sndNote(2638, 0.09, 0.30, 0.02, 'sine');
+    } else if (kind === 'done') {     // ド・ミ（1問ごとに ド→レ→ミ→ソ→ラ と上がり、6問で元へ）
+      const up = [1, 1.122, 1.26, 1.498, 1.682, 2][Math.max(0, sentIdx) % 6];
+      sndNote(1047 * up, 0, 0.32, 0.10, 'triangle');
+      sndNote(1319 * up, 0.09, 0.42, 0.10, 'triangle');
+      sndNote(2638 * up, 0.09, 0.30, 0.02, 'sine');
     } else if (kind === 'finish') {   // ソ・ド・ミ・ソ
       [[784, 0], [1047, .11], [1319, .22], [1568, .33]].forEach(([f, at], i) => {
         sndNote(f, at, i === 3 ? 0.9 : 0.35, 0.10, 'triangle');
