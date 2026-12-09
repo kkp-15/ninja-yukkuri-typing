@@ -48,7 +48,7 @@
       "offers": {"@type":"Offer","price":"0","priceCurrency":"JPY"},
       "audience": {"@type":"Audience","audienceType":"パソコン初心者・シニア・中高年"},
       "datePublished": "2026-06-07",
-      "dateModified": "2026-11-27",
+      "dateModified": "2026-12-09",
       "author": {"@type":"Organization","name":"web忍者の砦","url":"https://kkpwebninja.com/"}
     },
     {
@@ -1118,6 +1118,31 @@ body.has-kbd .touch-note{display:none}
 }
 </style>
 <!-- kkp-rel-d4:end -->
+<style id="yk-hanamaru">
+/* 2026-12-09 演出: 1問できたら花丸がペンで描かれる・練習が終わったら大きな花丸と紙ふぶき。やさしい動きだけ（点滅・大きな揺れなし） */
+.sentence-card{position:relative}
+.hm-done{display:none;width:52px;height:52px;flex:none;pointer-events:none}
+.hm-done.on{display:block}
+.hint-row:has(.hm-done.on){display:flex;align-items:center;justify-content:center;gap:10px}
+.praise-in{color:#c2451a;font-size:1.35rem;font-weight:800}
+.hm svg{width:100%;height:100%;overflow:visible}
+.hm path{fill:none;stroke:#d23b1e;stroke-linecap:round;stroke-linejoin:round}
+.hm .hm-sp{stroke-width:4.5}
+.hm .hm-pt{stroke-width:4}
+.hm.draw .hm-sp{animation:hmDraw .45s ease-out both}
+.hm.draw .hm-pt{animation:hmDraw .55s .35s ease-out both}
+@keyframes hmDraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.sentence-card.is-done{border-color:#e2a48f!important;background:#fffaf3}
+.sentence-card.is-done .tok .kana{color:#3a2f24!important}
+#scr-prac .praise{display:none!important}
+.result-head{display:flex;align-items:center;gap:14px}
+.hm-result{width:96px;height:96px;flex:none}
+.result-head .result-title{margin:0}
+#scr-result .result-wrap{position:relative}
+.hm-petals{position:absolute;left:60px;top:40px;width:0;height:0;pointer-events:none;z-index:3}
+.hm-petals i{position:absolute;left:0;top:0;width:12px;height:9px;border-radius:60% 40% 60% 40%}
+@media (prefers-reduced-motion:reduce){.hm.draw .hm-sp,.hm.draw .hm-pt{animation:none}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">練習メニューへ移動</a>
@@ -1290,6 +1315,7 @@ body.has-kbd .touch-note{display:none}
       <span class="miss-count" id="miss-count"></span>
     </div>
     <div class="hint-row">
+      <div class="hm-done" id="hm-done" aria-hidden="true"></div>
       <p class="type-hint" id="type-hint" role="status" aria-live="polite"></p>
     </div>
 
@@ -1326,7 +1352,8 @@ body.has-kbd .touch-note{display:none}
   <!-- ======= RESULT SCREEN ======= -->
   <div id="scr-result" class="hidden">
     <div class="result-wrap">
-      <div class="result-title">おつかれさまでした</div>
+      <div class="result-head"><div class="hm-result" id="hm-result" aria-hidden="true"></div><div class="result-title">おつかれさまでした</div></div>
+      <div class="hm-petals" id="hm-petals" aria-hidden="true"></div>
       <p class="result-sub" id="result-sub">全10問完了しました！</p>
       <table class="result-table">
         <thead><tr><th scope="col">項目</th><th scope="col">今回</th><th scope="col">前回</th></tr></thead>
@@ -1887,6 +1914,7 @@ function loadSentence() {
   document.getElementById('praise').textContent = '';
   document.getElementById('type-hint').innerHTML = '';
   document.getElementById('praise').style.animation = 'none';
+  { const sc = document.querySelector('#scr-prac .sentence-card'); if (sc) sc.classList.remove('is-done'); const hd = document.getElementById('hm-done'); if (hd) hd.classList.remove('on', 'draw'); }
   updateProgress();
   renderTokens();
   fitTokens();
@@ -1985,6 +2013,8 @@ function onDone() {
   void el.offsetWidth;
   el.style.animation = 'popIn 0.35s';
   el.textContent = PRAISE_LIST[Math.floor(Math.random() * PRAISE_LIST.length)];
+  const sc = document.querySelector('#scr-prac .sentence-card'); if (sc) sc.classList.add('is-done');
+  hmDraw(document.getElementById('hm-done'));
   const btn = document.getElementById('btn-next');
   btn.disabled = false;
   btn.classList.remove('ready');
@@ -1994,6 +2024,7 @@ function onDone() {
   document.getElementById('enter-hint').classList.add('show');
   playSound('done');
   showNextHint();
+  { const th = document.getElementById('type-hint'); if (th && !th.textContent.trim()) th.innerHTML = '<b class="praise-in">' + el.textContent + '</b>'; }
 }
 
 // 2026-11-08 はじめての人が「つぎへ」で止まらないよう、1問目ができた時に3回まで案内する
@@ -2083,6 +2114,38 @@ function playSound(kind) {
   } catch (_) {}
 }
 
+
+// 2026-12-09 花丸（ペンで描く線）。うずまき＋外の花びら。1問できたら小さく、終わったら大きく
+const HM_REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hmPaths() {
+  const c = 50, sp = [], pt = [];
+  for (let i = 0; i <= 140; i++) { const a = i / 140 * Math.PI * 2 * 2.3 - Math.PI / 2, r = 4 + i / 140 * 22; sp.push((c + r * Math.cos(a)).toFixed(1) + ' ' + (c + r * Math.sin(a)).toFixed(1)); }
+  for (let i = 0; i <= 240; i++) { const a = i / 240 * Math.PI * 2.08 - Math.PI / 2, r = 36 + 7 * Math.abs(Math.sin(a * 4.5)); pt.push((c + r * Math.cos(a)).toFixed(1) + ' ' + (c + r * Math.sin(a)).toFixed(1)); }
+  return '<svg viewBox="0 0 100 100"><path class="hm-sp" d="M' + sp.join(' L') + '"/><path class="hm-pt" d="M' + pt.join(' L') + '"/></svg>';
+}
+function hmDraw(el) {
+  if (!el) return;
+  el.classList.add('hm'); el.classList.remove('draw');
+  if (!el.firstChild) el.innerHTML = hmPaths();
+  el.classList.add('on');
+  el.querySelectorAll('path').forEach(p => { const L = Math.ceil(p.getTotalLength()); p.style.setProperty('--len', L); p.style.strokeDasharray = L; p.style.strokeDashoffset = HM_REDUCE ? 0 : L; });
+  void el.offsetWidth;
+  el.classList.add('on');
+  if (!HM_REDUCE) el.classList.add('draw');
+  el.querySelectorAll('path').forEach(p => { if (!HM_REDUCE) p.style.strokeDashoffset = ''; });
+}
+function hmPetals(n) {
+  const box = document.getElementById('hm-petals'); if (!box || HM_REDUCE || !box.animate) return;
+  const cols = ['#f3a6a0', '#f7c873', '#e8630a', '#fbe3c6', '#d23b1e'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.style.background = cols[i % cols.length]; box.appendChild(p);
+    const x = 40 + Math.random() * 520, y = 160 + Math.random() * 220, rot = Math.random() * 540;
+    p.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 0 }, { opacity: 1, offset: .1 },
+      { transform: `translate(${x * .5}px,${-30 - Math.random() * 40}px) rotate(${rot / 2}deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${x}px,${y}px) rotate(${rot}deg)`, opacity: 0 }],
+      { duration: 2200 + Math.random() * 900, delay: 250 + Math.random() * 300, easing: 'cubic-bezier(.25,.6,.4,1)', fill: 'both' }).onfinish = () => p.remove();
+  }
+}
 function nextSentence() {
   if (resultShown) return;
   sentIdx++;
@@ -2379,6 +2442,8 @@ function showResult() {
   lastResultText = 'ゆっくりタイピングで' + sentences.length + '問練習しました。正確さ' + acc + '%、1分あたり' + kpm + 'キー！';
   trackEvent('typing_complete', {level:curLevel,question_count:sentences.length,accuracy:acc,keys_per_minute:kpm});
   showScreen('result');
+  const hr = document.getElementById('hm-result'); if (hr) { hr.classList.remove('on'); setTimeout(() => hmDraw(hr), 150); }
+  hmPetals(28);
 }
 async function shareResult() {
   const shareData = {title:'ゆっくりタイピング',text:lastResultText,url:'https://yukkuri-typing.kkpwebninja.com/'};
