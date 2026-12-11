@@ -914,6 +914,13 @@ table.record-table small{display:block;font-size:.9rem;color:#555}
 .btn-retry,.btn-back,.result-btns .btn-record{padding:12px 20px}
 .btn-share{padding:12px 18px;background:#fff;color:#1668b2;border:1px solid #1668b2}
 .result-growth{line-height:1.6;margin-bottom:10px}
+/* 2026-12-12 上の段へ進める案内（結果画面・ボタンの段のすぐ上） */
+.step-up{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;padding:6px 6px 6px 12px;background:#eef5fc;border:2px solid #1668b2;border-radius:10px}
+.step-up-text{margin:0;flex:1 1 200px;font-size:1rem;line-height:1.45;color:#222}
+.step-up-text b{color:#0d4f8b}
+.btn-step-up{font:inherit;font-size:1.05rem;font-weight:bold;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #1668b2;background:#1668b2;color:#fff;cursor:pointer}
+.btn-step-up:hover{background:#0f5596}
+.btn-step-up:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
 .next-step-text,.result-today{line-height:1.6}
 /* 記録の画面 */
 .record-title{font-size:1.5rem;line-height:1.3}
@@ -1364,8 +1371,15 @@ body.has-kbd .touch-note{display:none}
           <tr><th scope="row">1分あたり</th><td><span id="r-kpm">0</span> キー</td><td id="p-kpm">—</td></tr>
         </tbody>
       </table>
-      <p class="result-note">「1分あたり」は、考えている時間もふくめた数です。ゆっくりでも、正確に打てていれば十分です。</p>
+      <p class="result-note" id="result-kpm-note">「1分あたり」は、考えている時間もふくめた数です。ゆっくりでも、正確に打てていれば十分です。</p>
       <p class="result-growth" id="result-growth"></p>
+      <!-- 2026-12-12 承認済み（案1）：上の段へ進める目安を満たしたときだけ、ボタンの段のすぐ上に出す。
+           以前は「つぎの一歩」が結果画面の下（1366×650 で y=782）にあり、28日で押されたのは4回だけだった。
+           Enter は「もういちど」のまま（押しつけない） -->
+      <div class="step-up hidden" id="step-up">
+        <p class="step-up-text" id="step-up-text"></p>
+        <button class="btn-step-up" type="button" id="btn-step-up" onclick="startNextStep('top')"></button>
+      </div>
       <div class="result-btns">
         <button class="btn-retry" onclick="retryGame()">もういちど</button>
         <button class="btn-back" onclick="goStart()">レベルをかえる</button>
@@ -1512,7 +1526,7 @@ body.has-kbd .touch-note{display:none}
   <ul>
     <li><a href="/60dai/">60代・70代からタッチタイピングは身につく？</a></li>
     <li><a href="/kotsu/">タイピング上達のコツ（毎日何分・どの順で）</a></li>
-    <li><a href="/home-position/">ホームポジションの覚え方（大人・シニア向け）</a></li>
+    <li><a href="/home-position/">タイピングの指の置き方（ホームポジション）の覚え方</a></li>
     <li><a href="/nou/">タイピングは脳の老化防止・認知症予防になる？</a></li>
     <li><a href="/kigou/">キーボードの記号の打ち方・読み方一覧（＠・ハイフンなど・印刷用）</a></li>
   </ul>
@@ -2553,9 +2567,9 @@ function startToday() {
   startGame(plan.level);
 }
 let pendingStep = null;
-function startNextStep() {
+function startNextStep(place) {
   if (!pendingStep) return;
-  trackEvent('typing_next_step_click', {kind: pendingStep.kind, from_level: curLevel, to_level: pendingStep.level});
+  trackEvent('typing_next_step_click', {kind: pendingStep.kind, from_level: curLevel, to_level: pendingStep.level, place: place || 'below'});
   setPracticeCount(5, document.querySelectorAll('.count-btn')[0]);
   startGame(pendingStep.level);
 }
@@ -2580,6 +2594,16 @@ function renderResultExtras(entry, log) {
   pendingStep = step.btn ? step : null;
   btn.textContent = step.btn;
   btn.classList.toggle('hidden', !step.btn);
+  // 上の段へ進めるときは、ボタンの段のすぐ上に短く出す（下の「つぎの一歩」は隠す・1分あたりの注は場所をゆずる）
+  const up = step.kind === 'level_up';
+  document.getElementById('step-up').classList.toggle('hidden', !up);
+  document.getElementById('next-step').classList.toggle('hidden', up);
+  document.getElementById('result-kpm-note').classList.toggle('hidden', up);
+  document.getElementById('result-sub').classList.toggle('hidden', up);
+  if (up) {
+    document.getElementById('step-up-text').innerHTML = '「' + esc(LEVEL_NAME[entry.level]) + '」は正確さ95%以上が3回つづきました。<b>ひとつ上に進めます。</b>';
+    document.getElementById('btn-step-up').textContent = '「' + LEVEL_NAME[step.level] + '」を5問 →';
+  }
   const todayN = log.filter(x => x.d === entry.d).length;
   document.getElementById('result-today').textContent =
     'きょうの練習は、これで' + todayN + '回目です（練習した日：これまで ' + practiceDays(log) + '日）。つづけるのは、疲れる前の短い時間で十分です。また明日、5問から。';
