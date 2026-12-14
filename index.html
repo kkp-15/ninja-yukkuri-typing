@@ -2473,6 +2473,11 @@ async function shareResult() {
 // ==================== KEY EVENTS ====================
 // 2026-11-28 スタート画面は 1〜5 で段を選んですぐ始める（ボタンの左上の数字と同じ）
 const LEVEL_KEYS = {'1': 'home', '2': 'easy', '3': 'mid', '4': 'normal', '5': 'hard'};
+// 2026-12-14 「文字を大きく」「音なし」「キーボードの図をかくす」をマウスで押しても、Enter の行き先（もういちど・つぎへ）を取らない。
+// 取ると、押したあとの Enter やスペースで同じボタンがもう一度押され、文字の大きさなどが元に戻ってしまう
+document.querySelectorAll('#text-size-btn, [data-snd], #kb-toggle, [data-kbt]').forEach(b => {
+  b.addEventListener('mousedown', e => e.preventDefault());
+});
 document.addEventListener('keydown', e => {
   const prac = document.getElementById('scr-prac');
   if (e.key && e.key.length === 1) document.body.classList.add('has-kbd');
