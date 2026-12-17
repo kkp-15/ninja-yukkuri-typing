@@ -41,6 +41,8 @@ jobs:
                 "https://yukkuri-typing.kkpwebninja.com/kotsu/",
                 "https://yukkuri-typing.kkpwebninja.com/home-position/",
                 "https://yukkuri-typing.kkpwebninja.com/nou/",
-                "https://yukkuri-typing.kkpwebninja.com/kigou/"
+                "https://yukkuri-typing.kkpwebninja.com/kigou/",
+                "https://yukkuri-typing.kkpwebninja.com/komatta/",
+                "https://yukkuri-typing.kkpwebninja.com/uchikata/"
               ]
             }' -w "\nHTTP %{http_code}\n"
