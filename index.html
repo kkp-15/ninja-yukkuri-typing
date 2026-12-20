@@ -828,6 +828,11 @@ details.chart-wrap, section.senior-support, article.support-card { border-radius
 @media (min-width:640px){.guide-pic{float:right;margin:0 0 .6rem 1.2rem}.seo-guide h3,.seo-guide h2{clear:both}}
 /* ===== 2026-09-30 続けて使うための仕組み（きょうの練習・上達の記録・練習した日・つぎの一歩・お気に入りの案内） ===== */
 .today-box{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px}
+.special-btns{display:flex;flex-wrap:wrap;gap:10px 14px;margin:-8px 0 22px}
+.btn-special{font:inherit;font-size:1rem;text-align:left;padding:10px 16px;min-height:48px;border-radius:8px;border:2px solid #2f6f9f;background:#fff;color:#1d4f73;cursor:pointer;line-height:1.4}
+.btn-special b{font-size:1.05rem}
+.btn-special small{display:block;font-size:.875rem;color:#333}
+.btn-special:hover{background:#eef5fb}
 /* 2026-12-16 入門コース：罫線と左揃え。スタンプは日付の入る丸（済み＝朱の丸・きょう＝太い縁） */
 .course-box{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid #e0d5c3}
 .course-h{margin:0 0 8px;font-size:1.25rem;font-weight:bold;color:#222}
@@ -1235,6 +1240,14 @@ body.has-kbd .touch-note{display:none}
         <kbd class="lv-key" aria-hidden="true">5</kbd><span class="lv-name">むずかしい</span>
         <span class="lv-desc">ことわざ・長い文章</span>
       </button>
+    </div>
+
+    <!-- 2026-12-20 とくべつ練習（ユーザー「苦手なキー練習と今月の練習を入れて」）。
+         苦手なキー＝この端末で打ち間違えが多いキー（yukkuriTypingKeyStatsV1）が多いお題を5問。記録がたまるまでは出さない。
+         今月の練習＝月ごとの言葉（MONTHLY）。その月の分が無ければ出さない -->
+    <div class="special-btns" id="special-btns" hidden>
+      <button class="btn-special hidden" type="button" id="btn-nigate" onclick="startSpecial('nigate')"></button>
+      <button class="btn-special hidden" type="button" id="btn-month" onclick="startSpecial('month')"></button>
     </div>
 
     <!-- 2026-11-26 レベルのボタンの下に商品1つ（砦 /block/ の型）。練習中は出ない（スタート画面の中） -->
@@ -1648,6 +1661,7 @@ body.has-kbd .touch-note{display:none}
 
 <script>
 // ==================== SENTENCE DATA ====================
+const LEVEL_NAME_EXTRA = {nigate: '苦手なキー'};
 const SENTENCES = {
   // ホームポジション（2026-10-25）: F・J に人差し指を置いたまま、まん中の段（A S D F J K L ;）だけで打てるもの。
   // 1つのキー → 2〜3キー → 4キー → かなの言葉（あさ・かさ＝a s k だけ）の順。
@@ -1945,6 +1959,7 @@ function renderCourseDone(entry, log) {
   el.classList.remove('hidden');
 }
 function renderStartStats() {
+  try { renderSpecial(); } catch (_) {}
   const log = readLog();
   const inCourse = renderCourse(log);
   const box = document.getElementById('best-summary');
@@ -1992,6 +2007,87 @@ function renderRecSum(log) {
 }
 function trackEvent(name, params) {
   if (typeof gtag === 'function') gtag('event', name, params || {});
+}
+
+// ==================== とくべつ練習（2026-12-20） ====================
+// 今月の練習：月ごとの言葉。足すときは「全部打てるか」の一括検査を回す。無い月はボタンを出さない
+const MONTHLY = {
+  12: {name: '年賀状の言葉', items: [
+    'あけましておめでとうございます', 'ことしもよろしくおねがいします', 'きんがしんねん', 'がしょう', 'しんしゅんのおよろこびをもうしあげます',
+    'きゅうねんちゅうはおせわになりました', 'みなさまのごけんこうをおいのりします', 'ことしもよいとしになりますように', 'おげんきでおすごしください',
+    'またあえるのをたのしみにしています', 'ひつじどし', 'がんたん', 'はつもうで', 'おとしだま', 'ことしもいっしょにあそびましょう']},
+  1: {name: '冬とお正月の言葉', items: [
+    'かんちゅうおみまいもうしあげます', 'さむさきびしきおりから', 'おかぜなどめされませんように', 'あたたかくしておすごしください', 'ななくさがゆ',
+    'かがみびらき', 'ゆきだるま', 'こたつでみかん', 'せいじんのひ', 'ふゆやすみ', 'はつゆめ', 'かきぞめ', 'たこあげ', 'おぞうに', 'ことしのもくひょう']},
+  2: {name: '節分と早春の言葉', items: [
+    'せつぶん', 'おにはそと、ふくはうち。', 'まめまき', 'えほうまき', 'りっしゅん', 'うめのはな', 'ばれんたいんでー', 'ちょこれーと',
+    'まだまださむいひがつづきます', 'はるがまちどおしいですね', 'うぐいすのこえ', 'ゆきどけ', 'あたたかいおちゃ', 'ふきのとう', 'はるはもうすぐ']},
+};
+function monthKey() { return 'm' + (new Date().getMonth() + 1); }
+(function () {
+  Object.keys(MONTHLY).forEach(m => {
+    SENTENCES['m' + m] = MONTHLY[m].items;
+    LEVEL_NAME_EXTRA['m' + m] = m + '月の練習（' + MONTHLY[m].name + '）';
+  });
+})();
+
+// 苦手なキー：この端末で、打つはずだったキーごとに「打てた回数・まちがえた回数」を数える（送信しない）
+const KEY_STATS_KEY = 'yukkuriTypingKeyStatsV1';
+let keyStats = null;
+function readKeyStats() {
+  if (keyStats) return keyStats;
+  try { keyStats = JSON.parse(localStorage.getItem(KEY_STATS_KEY) || '{}') || {}; } catch (_) { keyStats = {}; }
+  return keyStats;
+}
+function countKey(k, miss) {
+  if (!k || !/^[a-z0-9\-,.;]$/.test(k)) return;
+  const st = readKeyStats();
+  const a = st[k] || (st[k] = [0, 0]);
+  a[miss ? 1 : 0]++;
+}
+function saveKeyStats() { try { localStorage.setItem(KEY_STATS_KEY, JSON.stringify(readKeyStats())); } catch (_) {} }
+// まちがえが3回以上・打った回数が10回以上のキーを、まちがえる割合の高い順に3つまで
+function weakKeys() {
+  const st = readKeyStats();
+  return Object.keys(st).filter(k => st[k][1] >= 3 && st[k][0] + st[k][1] >= 10 && /^[a-z\-]$/.test(k))
+    .sort((a, b) => st[b][1] / (st[b][0] + st[b][1]) - st[a][1] / (st[a][0] + st[a][1])).slice(0, 3);
+}
+function romajiOf(text) { return tokenize(text).map(t => t.opts[0]).join(''); }
+// 苦手なキーが多く入っているお題を、ふだんの段（ホームポジション以外）から選ぶ
+function buildNigate(keys) {
+  const pool = [].concat(SENTENCES.easy, SENTENCES.mid, SENTENCES.normal);
+  return pool.map(w => {
+    const r = romajiOf(w);
+    let n = 0; for (const c of r) if (keys.includes(c)) n++;
+    return {w: w, score: n / Math.sqrt(r.length)};
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 30).map(x => x.w);
+}
+function renderSpecial() {
+  const box = document.getElementById('special-btns');
+  if (!box) return;
+  const wk = weakKeys();
+  const bn = document.getElementById('btn-nigate');
+  bn.classList.toggle('hidden', !wk.length);
+  if (wk.length) bn.innerHTML = '<b>苦手なキーの練習</b><small>よくまちがえる ' + wk.map(k => k.toUpperCase()).join('・') + ' が多いお題を5問</small>';
+  const mk = monthKey(), m = MONTHLY[new Date().getMonth() + 1];
+  const bm = document.getElementById('btn-month');
+  bm.classList.toggle('hidden', !m);
+  if (m) bm.innerHTML = '<b>今月の練習：' + m.name + '</b><small>' + esc(m.items[0]) + ' など' + m.items.length + '問から5問</small>';
+  box.hidden = !wk.length && !m;
+}
+function startSpecial(kind) {
+  setPracticeCount(5, document.querySelectorAll('.count-btn')[0]);
+  if (kind === 'nigate') {
+    const wk = weakKeys();
+    if (!wk.length) return;
+    SENTENCES.nigate = buildNigate(wk);
+    trackEvent('typing_special_start', {kind: 'nigate', keys: wk.join('')});
+    startGame('nigate');
+  } else {
+    if (!SENTENCES[monthKey()]) return;
+    trackEvent('typing_special_start', {kind: 'month', month: monthKey()});
+    startGame(monthKey());
+  }
 }
 
 // ==================== GAME LOGIC ====================
@@ -2098,6 +2194,7 @@ function processKey(key) {
     }
   }
   const attempt = typed + k;
+  { const o = tok.opts.find(x => x.startsWith(typed)); countKey(o ? o[typed.length] : '', !tok.opts.some(x => x.startsWith(attempt))); }
 
   // Check complete match
   for (const opt of tok.opts) {
@@ -2565,6 +2662,7 @@ function showResult() {
   const firstToday = !log.some(x => x.d === entry.d);
   log.push(entry);
   writeLog(log);
+  saveKeyStats();
   renderResultExtras(entry, log);
   renderCourseDone(entry, log);
   playSound('finish');
@@ -2628,7 +2726,7 @@ document.addEventListener('keydown', e => {
 const LOG_KEY = 'yukkuriTypingLogV1';
 const LAST_VISIT_KEY = 'yukkuriTypingLastVisit';
 // 2026-10-25 段を5つに: ホームポジション → はじめて → すこし長い言葉 → ふつう → むずかしい
-const LEVEL_NAME = {home: 'ホームポジション', easy: 'はじめて', mid: 'すこし長い言葉', normal: 'ふつう', hard: 'むずかしい'};
+const LEVEL_NAME = Object.assign({home: 'ホームポジション', easy: 'はじめて', mid: 'すこし長い言葉', normal: 'ふつう', hard: 'むずかしい'}, LEVEL_NAME_EXTRA);
 const LEVEL_NEXT = {home: 'easy', easy: 'mid', mid: 'normal', normal: 'hard'};
 function dayStr(d) {
   d = d || new Date();
@@ -2683,7 +2781,9 @@ function nextStep(log, level) {
 }
 // きょうの練習：前回の難しさ（上がる目安を満たしていれば、ひとつ上）を5問
 function todayPlan(log) {
-  const last = log[log.length - 1];
+  const main = log.filter(x => x.level in LEVEL_NEXT || x.level === 'hard');
+  const last = main[main.length - 1] || {level: 'easy'};
+  log = main.length ? main : log;
   const step = nextStep(log, last.level);
   if (step.kind === 'level_up') return {level: step.level, why: '「' + LEVEL_NAME[last.level] + '」が安定してきたので、ひとつ上です'};
   return {level: last.level, why: '前回のつづきです。数分で終わります'};
