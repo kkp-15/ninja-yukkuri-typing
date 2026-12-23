@@ -33,7 +33,7 @@
       "url": "https://yukkuri-typing.kkpwebninja.com/romaji/",
       "inLanguage": "ja",
       "datePublished": "2026-09-20",
-      "dateModified": "2026-12-12",
+      "dateModified": "2026-12-24",
       "author": {"@type":"Organization","name":"web忍者の砦","url":"https://kkpwebninja.com/"},
       "publisher": {"@type":"Organization","name":"web忍者の砦","url":"https://kkpwebninja.com/"}
     },
@@ -221,11 +221,11 @@ h2{border-bottom-color:var(--k-sumi)}
 <main>
   <nav class="crumb"><a href="/">ゆっくりタイピング</a> ＞ ローマ字入力の早見表</nav>
   <h1>ローマ字入力の早見表（大きな文字・印刷用）</h1>
-  <p class="doc-date">公開 2026年9月20日／更新 2026年12月12日</p>
+  <p class="doc-date">公開 2026年9月20日／更新 2026年12月24日</p>
   <p class="lead">パソコンでひらがなを打つときの、キーの打ち方の一覧です。A4用紙1枚に大きな文字で印刷できます。キーボードの横に置いて、見ながら打ってください。</p>
   <div class="tools">
     <button class="btn" type="button" onclick="printSheet()">この表を印刷する</button>
-    <a class="btn sub" href="/" onclick="if(typeof gtag==='function')gtag('event','xlink_tool',{from:'romaji_top'})">表を見ながら練習する</a>
+    <a class="btn sub" href="#renshu" onclick="if(typeof gtag==='function')gtag('event','renshu_jump',{page:'romaji'})">ローマ字を打つ練習をする（10問）</a>
   </div>
 
   <section id="sheet" aria-label="ローマ字入力の早見表">
@@ -277,10 +277,27 @@ h2{border-bottom-color:var(--k-sumi)}
   </section>
 
   <div class="after">
-    <div class="cta">
-      <p>表を見ながら打てるようになったら、つぎは練習です。「ゆっくりタイピング」は時間制限がなく、つぎに打つキーがキーボードの図で光ります。</p>
-      <a class="btn" href="/" onclick="if(typeof gtag==='function')gtag('event','xlink_tool',{from:'romaji_bottom'})">練習を始める（無料・登録不要）</a>
-    </div>
+    <!-- 2026-12-24 この場で打って覚える練習（部品は /renshu.js）。調べて帰るだけでなく、その場で身につくように -->
+    <section id="renshu" aria-labelledby="renshu-h">
+      <h2 id="renshu-h" style="margin-top:8px">ローマ字をその場で打つ練習（10問・時間制限なし）</h2>
+      <p>「しゃ」「ぢ」「てぃ」など、迷いやすい字を1つずつ打ってみましょう。まちがえても大丈夫です。</p>
+      <div id="renshu-box" data-set="romaji"></div>
+    </section>
+
+    <!-- 2026-12-24 練習のすぐ下に商品2つ（ユーザー「アフィリエイトを増やしたりしてもいいかも」） -->
+    <aside class="k-aff" data-zone="affiliate_yukkuri_romaji_mid" style="margin:1.5rem 0">
+      <p class="k-aff-h"><span class="k-aff-pr">PR</span>キーの字が見えにくい・打つ音が気になるときは</p>
+      <div class="k-aff-item">
+        <a class="k-aff-img" href="https://hb.afl.rakuten.co.jp/hgc/11008fdf.72a391c0.11008fe0.307a7b09/_RTLink144160?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fcartello%2Fsin-00207%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Fcartello%2Fsin-00207%2F" target="_blank" rel="nofollow sponsored noopener" data-store="rakuten" data-item="kb_seal"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/cartello/cabinet/compass1668598958.jpg?_ex=200x200" width="88" height="88" loading="lazy" alt="日本語配列（JIS）のキーボードに貼る文字シール（白地・黒地）"></a>
+        <div class="k-aff-txt"><b>キーに貼る文字シール（日本語配列・JIS）</b><span class="k-aff-desc">文字や記号が消えて見えにくいキーに貼るシール。白地に黒い字と、黒地に白い字があります。</span>
+          <div class="k-aff-btns"><a class="k-aff-amazon" href="https://www.amazon.co.jp/s?k=%E3%82%AD%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%89%E3%82%B7%E3%83%BC%E3%83%AB%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20JIS&amp;tag=kkp15-22" target="_blank" rel="nofollow sponsored noopener" data-store="amazon" data-item="kb_seal">Amazonで見る</a><a class="k-aff-rakuten" href="https://hb.afl.rakuten.co.jp/hgc/11008fdf.72a391c0.11008fe0.307a7b09/_RTLink144160?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fcartello%2Fsin-00207%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Fcartello%2Fsin-00207%2F" target="_blank" rel="nofollow sponsored noopener" data-store="rakuten" data-item="kb_seal">楽天で見る</a></div></div>
+      </div>
+      <div class="k-aff-item">
+        <a class="k-aff-img" href="https://hb.afl.rakuten.co.jp/hgc/11008fdf.72a391c0.11008fe0.307a7b09/_RTLink144160?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fk295gp%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fk295gp%2F" target="_blank" rel="nofollow sponsored noopener" data-store="rakuten" data-item="kb_k295"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/logicool/cabinet/prd/kb/k295gp/k295gp_01_r-1.jpg?_ex=200x200" width="88" height="88" loading="lazy" alt="ロジクールのワイヤレスキーボード K295"></a>
+        <div class="k-aff-txt"><b>ロジクール 静音ワイヤレスキーボード K295</b><span class="k-aff-desc">打つ音が静かな、ふつうの大きさのキーボード。数字と ＋ − ＊ ／ は、右の数字キー（テンキー）でも打てます。</span>
+          <div class="k-aff-btns"><a class="k-aff-amazon" href="https://www.amazon.co.jp/s?k=%E3%83%AD%E3%82%B8%E3%82%AF%E3%83%BC%E3%83%AB%20K295&amp;tag=kkp15-22" target="_blank" rel="nofollow sponsored noopener" data-store="amazon" data-item="kb_k295">Amazonで見る</a><a class="k-aff-rakuten" href="https://hb.afl.rakuten.co.jp/hgc/11008fdf.72a391c0.11008fe0.307a7b09/_RTLink144160?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fk295gp%2F&amp;m=https%3A%2F%2Fitem.rakuten.co.jp%2Flogicool%2Fk295gp%2F" target="_blank" rel="nofollow sponsored noopener" data-store="rakuten" data-item="kb_k295">楽天で見る</a></div></div>
+      </div>
+    </aside>
 
     <h2>ローマ字入力で、つまずきやすいところ</h2>
     <h3>「っ」（小さい「つ」）の打ち方：つぎの字の最初のキーを2回（だけなら xtu）</h3>
@@ -400,6 +417,7 @@ function printSheet() {
   io.observe(box);
 })();
 </script>
+<script src="/renshu.js?v=1" defer></script>
 <script src="/af-track.js" defer></script>
 </body>
 </html>
