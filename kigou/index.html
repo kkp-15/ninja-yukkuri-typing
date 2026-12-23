@@ -80,7 +80,7 @@
   }
 </script>
 
-<!-- AdSense（トップと同じ読み込み方。?preview=1・手元では読まない。枠はページの最後の1つだけ） -->
+<!-- AdSense（トップと同じ読み込み方。?preview=1・手元では読まない。枠は説明文の途中とページの最後の2つ） -->
 <script>if (!window.__kkpPreview) { var kkpAd = document.createElement('script'); kkpAd.async = true; kkpAd.crossOrigin = 'anonymous'; kkpAd.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1298304917726270'; kkpAd.dataset.overlays = 'bottom'; document.head.appendChild(kkpAd); }</script>
 
 <!-- 筆と太字はこのページで使う字だけ（python3 ~/test/kkp-kit/fonttext.py index.html） -->
@@ -176,6 +176,7 @@ table.data th { background: #f3ece0; font-weight: bold; }
 .yt-practice { margin: 28px 0 0; font-size: 1.15rem; font-weight: bold; }
 .yt-practice a { display: inline-block; padding: 10px 2px; min-height: 44px; color: #b0391a; }
 .yt-ad { text-align:center; margin:1.5rem auto 0; max-width:640px; min-height:288px; padding-top:.5rem; border-top:1px solid #eee; }
+.yt-ad-mid { margin:1.75rem auto; padding-bottom:.75rem; border-bottom:1px solid #eee; }
 .yt-ad-label { font-size:11px; color:#999; letter-spacing:.08em; margin-bottom:6px; }
 .yt-ad ins.adsbygoogle, .yt-ad ins.adsbygoogle-later { display:block; width:300px; height:250px; margin:0 auto; }
 @media (min-width:768px){
@@ -306,6 +307,15 @@ h2{border-bottom-color:var(--k-sumi)}
     <p>日本語入力がオンのまま打ってしまったときは、<b>確定（Enter）する前に <kbd>F10</kbd> キー</b>を押すと、半角の英数字に変わります。<kbd>F9</kbd> なら全角の英数字、<kbd>F7</kbd> ならカタカナです。</p>
     <p class="note">メールアドレスのハイフン（-）と、のばす音（ー）は同じキーです。日本語入力オンなら「ー」、オフなら「-」が出ます。メールアドレスに「ー」が入っていると届きません。</p>
 
+    <!-- 2026-12-24 説明文の途中の広告1枠（練習・商品ボタンから離す。読み込み方はページの最後の枠と同じ） -->
+    <div class="yt-ad yt-ad-mid">
+      <div class="yt-ad-label">広告</div>
+      <ins class="adsbygoogle-later"
+           style="display:block"
+           data-ad-client="ca-pub-1298304917726270"
+           data-ad-slot="2937937957"></ins>
+    </div>
+
     <h2>記号がキーに書いてあるものとずれるとき</h2>
     <p><kbd>Shift</kbd>＋<kbd>2</kbd> で「@」が出る、<kbd>@</kbd> のキーで「[」が出る——このようにずれるときは、パソコンがキーボードを<b>英語のキーボード</b>だと思いこんでいます。キーボードが壊れているわけではありません。Windows 11 では次の手順で直ります。</p>
     <ol>
@@ -423,8 +433,7 @@ function printSheet() {
 </script>
 <script>
 // 広告：枠が画面の手前300pxに来たら1回だけ読み込む（トップの adFirst と同じ）
-(function () {
-  var box = document.querySelector('.yt-ad'); if (!box) return;
+document.querySelectorAll('.yt-ad').forEach(function (box) {
   var done = false;
   function push() {
     if (done) return; done = true;
@@ -437,7 +446,7 @@ function printSheet() {
     if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); push(); }
   }, {rootMargin: '300px 0px'});
   io.observe(box);
-})();
+});
 </script>
 <script src="/renshu.js?v=1" defer></script>
 <script src="/af-track.js" defer></script>
