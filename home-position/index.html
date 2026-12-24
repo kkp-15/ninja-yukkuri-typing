@@ -33,7 +33,7 @@
       "url": "https://yukkuri-typing.kkpwebninja.com/home-position/",
       "inLanguage": "ja",
       "datePublished": "2026-09-26",
-      "dateModified": "2026-12-12",
+      "dateModified": "2026-12-24",
       "author": {"@type":"Organization","name":"web忍者の砦","url":"https://kkpwebninja.com/"},
       "publisher": {"@type":"Organization","name":"web忍者の砦","url":"https://kkpwebninja.com/"}
     },
@@ -153,6 +153,12 @@ h2{border-bottom-color:var(--k-sumi)}
 .answer{border-left-color:var(--k-sumi)}
 }
 .lead-pic{margin:12px 0 16px;max-width:560px}.lead-pic img{display:block;width:100%;height:auto;border-radius:14px}.lead-pic figcaption{margin-top:6px;font-size:.95rem;line-height:1.6}
+.fm{max-width:600px;margin:8px 0 6px;background:#efe7d8;border-radius:8px;padding:8px}.fm-row{display:flex;gap:4px;margin-bottom:4px}.fm-row:last-child{margin:0;padding:0 18% 0 22%}
+.fm-k{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #b9ab92;border-radius:6px;font-weight:bold;font-size:1.15rem;color:#222;position:relative}.fm-gap{flex:0 0 10px}
+.fm-k.home{border:3px solid #3a2f24}.fm-k.bump::after{content:"";position:absolute;bottom:5px;width:12px;height:3px;border-radius:2px;background:#3a2f24}
+.fm-a{background:#d3def5}.fm-b{background:#d3ebcf}.fm-c{background:#f8ebb4}.fm-d{background:#f3d3e0}.fm-e{background:#fff;font-size:1rem}
+.fm-l{display:flex;flex-wrap:wrap;gap:6px 8px}.fm-l span{padding:2px 12px;border-radius:6px;color:#222;font-size:1rem}
+@media(max-width:560px){.fm{padding:6px}.fm-row{gap:2px;margin-bottom:2px}.fm-k{height:36px;font-size:1rem;border-radius:4px}.fm-k.home{border-width:2px}.fm-gap{flex-basis:7px}.fm-k.bump::after{bottom:3px;width:9px;height:2px}}
 </style>
 </head>
 <body>
@@ -162,7 +168,7 @@ h2{border-bottom-color:var(--k-sumi)}
 <main>
   <nav class="crumb"><a href="/">ゆっくりタイピング</a> ＞ 指の置き方（ホームポジション）</nav>
   <h1>タイピングの指の置き方（ホームポジション）の覚え方</h1>
-  <p class="doc-date">公開 2026年9月26日</p>
+  <p class="doc-date">公開 2026年9月26日・更新 2026年12月24日</p>
   <figure class="lead-pic"><img src="/img/lead-home-position.webp" width="960" height="540" alt="キーボードの中段に両手の指を1本ずつ置き、左右の人差し指がオレンジ色のキー（FとJ）にのっている絵" fetchpriority="high"><figcaption>オレンジ色のキーが、左は <b>F</b>、右は <b>J</b>。親指はスペースキーの上です。</figcaption></figure>
 
   <div class="answer">
@@ -170,7 +176,19 @@ h2{border-bottom-color:var(--k-sumi)}
     <p>覚えるのは「キーの場所」より<b>「打ったら F と J に戻る」</b>ことです。戻る場所が決まると、ほかのキーの位置も少しずつ手が覚えます。</p>
   </div>
 
-  <h2>指の置き場所</h2>
+  <!-- 2026-12-24 読むだけで終わらず、その場で指を置いて打てるように（部品は /renshu.js） -->
+  <section id="renshu" aria-labelledby="renshu-h">
+    <h2 id="renshu-h">その場で指を置いて打ってみる（時間制限なし）</h2>
+    <p>まずは F と J から。どの指で押すかも出ます。</p>
+    <div id="renshu-box" data-set="home"></div>
+  </section>
+
+  <h2>どの指で、どのキーを押す？</h2>
+  <div class="fm" role="img" aria-label="キーボードの色分け図。左手は小指が Q A Z、薬指が W S X、中指が E D C、人差し指が R F V と T G B。右手は人差し指が Y H N と U J M、中指が I K と読点、薬指が O L と句点、小指が P セミコロン スラッシュ。">
+<div class="fm-row" style="padding-left:0%"><span class="fm-k fm-a">Q</span><span class="fm-k fm-b">W</span><span class="fm-k fm-c">E</span><span class="fm-k fm-d">R</span><span class="fm-k fm-d">T</span><i class="fm-gap"></i><span class="fm-k fm-d">Y</span><span class="fm-k fm-d">U</span><span class="fm-k fm-c">I</span><span class="fm-k fm-b">O</span><span class="fm-k fm-a">P</span></div><div class="fm-row" style="padding-left:2.5%"><span class="fm-k fm-a home">A</span><span class="fm-k fm-b home">S</span><span class="fm-k fm-c home">D</span><span class="fm-k fm-d home bump">F</span><span class="fm-k fm-d">G</span><i class="fm-gap"></i><span class="fm-k fm-d">H</span><span class="fm-k fm-d home bump">J</span><span class="fm-k fm-c home">K</span><span class="fm-k fm-b home">L</span><span class="fm-k fm-a home">;</span></div><div class="fm-row" style="padding-left:6%"><span class="fm-k fm-a">Z</span><span class="fm-k fm-b">X</span><span class="fm-k fm-c">C</span><span class="fm-k fm-d">V</span><span class="fm-k fm-d">B</span><i class="fm-gap"></i><span class="fm-k fm-d">N</span><span class="fm-k fm-d">M</span><span class="fm-k fm-c">,</span><span class="fm-k fm-b">.</span><span class="fm-k fm-a">/</span></div><div class="fm-row"><span class="fm-k fm-e">スペース（親指）</span></div>
+  </div>
+  <p class="fm-l"><span class="fm-d">人差し指</span><span class="fm-c">中指</span><span class="fm-b">薬指</span><span class="fm-a">小指</span></p>
+  <p class="note">太い枠が、指を置いておくキーです。まん中のすき間から左が左手、右が右手の受け持ちです。</p>
   <table class="data">
     <thead><tr><th>指</th><th>左手</th><th>右手</th></tr></thead>
     <tbody>
@@ -231,9 +249,9 @@ h2{border-bottom-color:var(--k-sumi)}
   <p>刻まれているのは大文字ですが、そのまま押せば小文字で入ります。日本語を打つときは Shift キーを使いません。</p>
 
   <div class="cta">
-    <p>「ゆっくりタイピング」は、つぎに打つキーがキーボードの図で光り、その下に並んだ指10本のうち、使う指だけ色が変わります。F と J には印をつけています。時間制限はありません。</p>
-    <a class="btn" href="/" onclick="if(typeof gtag==='function')gtag('event','xlink_tool',{from:'homeposition_cta'})">練習を始める（無料・登録不要）</a>
-    <p class="note" style="margin-top:8px">いちばん最初の「ホームポジション」の段は、F・J に指を置いたまま、まん中の段（A S D F J K L ;）のキーだけを打ちます。5問で13回ほどのキー入力です。</p>
+    <p>つづきは練習画面で。つぎに打つキーと使う指が、図で光ります。時間制限はありません。</p>
+    <a class="btn" href="/?lv=home" onclick="if(typeof gtag==='function')gtag('event','xlink_tool',{from:'homeposition_cta'})">ホームポジションを5問練習する</a>
+    <p class="note" style="margin-top:8px">まん中の段のキーだけを打ちます。5問で13回ほどのキー入力です。</p>
   </div>
 
   <h2>よくある質問</h2>
@@ -287,6 +305,7 @@ h2{border-bottom-color:var(--k-sumi)}
   </div>
   <div style="margin-top:0.5rem;color:#7f6f54;">© 2025-2026 web忍者の砦</div>
 </footer>
+<script src="/renshu.js?v=2" defer></script>
 <script src="/af-track.js" defer></script>
 </body>
 </html>

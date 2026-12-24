@@ -1,5 +1,5 @@
-/* 2026-12-24 読み物ページの中で、そのまま打って覚える練習（/kigou/ と /romaji/ で共通）。
-   置き方: <div id="renshu-box" data-set="kigou|romaji"></div> と <script src="/renshu.js" defer>
+/* 2026-12-24 読み物ページの中で、そのまま打って覚える練習（/kigou/・/romaji/・/home-position/ で共通）。
+   置き方: <div id="renshu-box" data-set="kigou|romaji|home"></div> と <script src="/renshu.js" defer>
    - 打ったキーは e.code（キーの場所）で見る。日本語入力がオンでもオフでも同じように判定できる
    - キーボードのない端末（スマホ・タブレット）では、4つから選ぶ形にする
    - 打った内容・成績はどこにも送らない（GA4 は練習の種類と数だけ） */
@@ -49,8 +49,17 @@
   function kana(w, note) { return { show: w, note: note || '', alts: spells(w).map(seq) }; }
   function sym(show, read, half) { return { show: show, note: read, alts: [seq(half)] }; }
 
+  // 指の置き方：1つのキーと、押す指（スマホでは指の名前を選ぶ）
+  function hkey(id, guide) { return { show: id.toUpperCase(), note: touch || guide ? '' : finger(id), ask: 'どの指で押す？', ans: finger(id), guide: !!guide, alts: [seq(id)] }; }
   // ---- 練習の種類 ----
-  var SETS = PAGE === 'romaji' ? [
+  var SETS = PAGE === 'home' ? [
+    { id: 'jun', name: '指を順に置く', n: 8, items: function () { return 'fjdksla;'.split('').map(function (k) { return hkey(k, true); }); } },
+    { id: 'bara', name: 'ばらばらに打つ', n: 10, items: function () {
+      var a = shuffle('fjdksla;'.split('')), b = shuffle('fjdksla;'.split('')); if (b[0] === a[7]) b.reverse();
+      return a.concat(b).map(function (k) { return hkey(k); }); } },
+    { id: 'kotoba', name: 'まん中の段だけの言葉', n: 6, items: function () {
+      return shuffle([kana('あさ', '朝'), kana('あか', '赤'), kana('かさ', '傘'), kana('さか', '坂'), kana('はは', '母'), kana('さっか', '作家'), kana('がか', '画家'), kana('がっか', '学科'), kana('さかさ', '逆さ')]); } }
+  ] : PAGE === 'romaji' ? [
     { id: 'tsumazuki', name: 'つまずきやすい字', n: 10, items: function () {
       return shuffle([kana('っ', '小さい「つ」だけ'), kana('ん', '「ん」だけ'), kana('を', 'てにをはの「を」'), kana('ぢ', '「ち」に点々'), kana('づ', '「つ」に点々'), kana('しゃ'), kana('ちゅ'), kana('りょ'), kana('じゃ'), kana('ぎゅ'), kana('ひょ'), kana('ぁ', '小さい「あ」だけ'), kana('ゃ', '小さい「や」だけ'), kana('てぃ', 'ティー の「ティ」'), kana('でぃ', 'ディナー の「ディ」'), kana('ふぁ', 'ファミリー の「ファ」'), kana('うぃ', 'ウィンドウズ の「ウィ」'), kana('ゔ', 'カタカナの「ヴ」'), kana('ー', 'のばす音')]); } },
     { id: 'kotoba', name: '短い言葉', n: 8, items: function () {
@@ -114,7 +123,7 @@
   var S = null, timer = 0, runs = 0;
   function menu() {
     box.innerHTML = '<div class="rs-pick">' + SETS.map(function (s, i) { return touch && s.keysOnly ? '' : '<button type="button" class="btn' + (i ? ' sub' : '') + '" data-start="' + i + '">' + esc(s.name) + '（' + s.n + '問）</button>'; }).join('') + '</div>' +
-      '<p class="note">' + (touch ? 'スマホでは、押すキーを4つの中から選びます。パソコンで開くと、本物のキーボードで打てます。' : 'キーボードでそのまま打ちます。日本語入力はオンでもオフでもかまいません。まちがえたときや4秒たったときは、押すキーが図で光ります。') + '</p>';
+      '<p class="note">' + (touch ? (PAGE === 'home' ? 'スマホでは、押す指や打ち方を4つの中から選びます。' : 'スマホでは、押すキーを4つの中から選びます。') + 'パソコンで開くと、本物のキーボードで打てます。' : 'キーボードでそのまま打ちます。日本語入力はオンでもオフでもかまいません。まちがえたときや4秒たったときは、押すキーが図で光ります。') + '</p>';
   }
   function start(si, items) {
     var s = SETS[si];
@@ -134,11 +143,11 @@
     var it = cur(); S.pos = 0; S.alts = it.alts; S.bad = false; S.hint = false; S.lock = false;
     $('rs-no').textContent = (S.i + 1) + ' / ' + S.items.length + ' 問';
     $('rs-n').textContent = it.note || '';
-    paint(); msg(touch ? 'どう打つ？' : '');
+    paint(); msg(touch ? it.ask || 'どう打つ？' : '');
     if (touch) choices(it);
-    light(false); arm();
+    light(!!it.guide && !touch); arm();
   }
-  function arm() { clearTimeout(timer); if (!touch) timer = setTimeout(function () { if (S && !S.lock) { if (S.pos === 0 || !S.hint) S.slow = true; light(true); } }, 4000); }
+  function arm() { clearTimeout(timer); if (!touch) timer = setTimeout(function () { if (S && !S.lock) { if (!cur().guide && (S.pos === 0 || !S.hint)) S.slow = true; light(true); } }, 4000); }
   function paint(done) {
     var it = cur(), q = $('rs-q'); q.className = 'rs-q' + (it.long ? ' long' : '');
     var h = it.long ? it.show.split('').map(function (c, i) { return '<span class="' + (i < S.pos || done ? 'ok' : i === S.pos ? 'now' : '') + '">' + esc(c) + '</span>'; }).join('') : esc(it.show);
@@ -164,7 +173,7 @@
     if (S.bad || (S.slow && !it.long)) S.miss.push(it);
     S.slow = false; S.pos = S.alts[0].length;
     paint(true); light(false);
-    msg('できました　' + (it.long ? '' : it.alts[0].length > 1 ? '<span class="rs-sp">' + S.alts[0].map(function (k) { return esc(k.ch); }).join('') + '</span>' : keyName(it.alts[0][0])));
+    msg('できました　' + (it.long ? '' : it.ans ? esc(it.ans) : it.alts[0].length > 1 ? '<span class="rs-sp">' + S.alts[0].map(function (k) { return esc(k.ch); }).join('') + '</span>' : keyName(it.alts[0][0])));
     var me = S;
     setTimeout(function () { if (S !== me) return; S.i++; if (S.i >= S.items.length) result(); else ask(); }, touch ? 1000 : 750);
   }
@@ -199,25 +208,26 @@
   function spellTyped() { return '<span class="rs-sp"><i>' + S.alts[0].slice(0, S.pos).map(function (k) { return esc(k.ch); }).join('') + '</i></span>'; }
 
   // スマホ：4つから選ぶ
-  function ansText(it) { return it.alts[0].length > 1 || PAGE === 'romaji' ? esc(it.alts[0].map(function (k) { return k.ch; }).join('')) : keyName(it.alts[0][0]); }
+  function ansText(it) { return it.ans ? esc(it.ans) : it.alts[0].length > 1 || PAGE === 'romaji' ? esc(it.alts[0].map(function (k) { return k.ch; }).join('')) : keyName(it.alts[0][0]); }
   function choices(it) {
     var mine = ansText(it), len = it.alts[0].length, seen = {}; seen[mine] = 1;
     var okAll = {}; it.alts.forEach(function (a) { okAll[a.map(function (k) { return k.ch; }).join('')] = 1; });
     var others = shuffle(SETS[S.si].items()).sort(function (a, b) { return Math.abs(a.alts[0].length - len) - Math.abs(b.alts[0].length - len); })
-      .map(ansText).filter(function (t) { if (seen[t] || (PAGE === 'romaji' && okAll[t])) return false; seen[t] = 1; return true; }).slice(0, 3);
+      .map(ansText).filter(function (t) { if (seen[t] || (PAGE !== 'kigou' && okAll[t])) return false; seen[t] = 1; return true; }).slice(0, 3);
     $('rs-c').innerHTML = shuffle([mine].concat(others)).map(function (t) { return '<button type="button" data-ans="' + (t === mine ? 1 : 0) + '">' + t + '</button>'; }).join('');
   }
 
   function result() {
     clearTimeout(timer);
-    var s = SETS[S.si], n = S.items.length, miss = S.miss.slice(), ok = n - miss.length, nx = SETS.map(function (x, i) { return i; }).filter(function (i) { return i !== S.si && !(touch && SETS[i].keysOnly); })[0], si = S.si;
+    var s = SETS[S.si], n = S.items.length, miss = S.miss.slice(), ok = n - miss.length, nx = SETS.map(function (x, i) { return (S.si + 1 + i) % SETS.length; }).filter(function (i) { return i !== S.si && !(touch && SETS[i].keysOnly); })[0], si = S.si;
     ga('renshu_done', { set: s.id, n: n, ok: ok, run: runs });
     S = null;
     box.innerHTML = '<div class="rs-p" style="outline:none"><div class="rs-r"><div class="rs-big">' + flower() + '</div><p><b>' + n + '問できました</b><br>' + (!miss.length ? 'ぜんぶ迷わず打てました' : ok * 2 >= n ? '迷わず打てたのは ' + ok + '問' : 'くり返すと、指が場所を覚えます') + '</p></div>' +
-      (miss.length && !miss[0].long ? '<p class="note" style="margin:12px 0 0">もう一度見ておきたい字</p><ul class="rs-ms">' + miss.map(function (it) { return '<li><b>' + esc(it.show) + '</b>' + (it.alts[0].length > 1 ? '<kbd>' + ansText(it) + '</kbd>' : keyName(it.alts[0][0])) + '</li>'; }).join('') + '</ul>' : '') +
+      (miss.length && !miss[0].long ? '<p class="note" style="margin:12px 0 0">もう一度見ておきたい字</p><ul class="rs-ms">' + miss.map(function (it) { return '<li><b>' + esc(it.show) + '</b>' + (it.ans ? esc(it.ans) : it.alts[0].length > 1 ? '<kbd>' + ansText(it) + '</kbd>' : keyName(it.alts[0][0])) + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="rs-bt">' + (miss.length && !miss[0].long ? '<button type="button" class="btn" data-miss>この' + miss.length + '問だけ、もう一度</button>' : '') +
-      '<button type="button" class="btn' + (miss.length && !miss[0].long ? ' sub' : '') + '" data-start="' + si + '">' + (s.keysOnly ? 'もう一度' : 'ちがう問題で、もう一度') + '</button>' +
-      (nx !== undefined ? '<button type="button" class="btn sub" data-start="' + nx + '">つぎは「' + esc(SETS[nx].name) + '」</button>' : '') + '</div>' +
+      (s.id === 'jun' ? '<button type="button" class="btn' + (miss.length ? ' sub' : '') + '" data-start="1">つぎは「' + esc(SETS[1].name) + '」</button>' : '') +
+      '<button type="button" class="btn' + (miss.length && !miss[0].long || s.id === 'jun' ? ' sub' : '') + '" data-start="' + si + '">' + (s.keysOnly || s.id === 'jun' ? 'もう一度' : 'ちがう問題で、もう一度') + '</button>' +
+      (nx !== undefined && s.id !== 'jun' ? '<button type="button" class="btn sub" data-start="' + nx + '">つぎは「' + esc(SETS[nx].name) + '」</button>' : '') + '</div>' +
       '<p style="margin:8px 0 0"><a class="rs-link" style="display:inline-block;line-height:44px" href="/" data-course>' + (touch ? 'パソコンでの練習はこちら' : '毎日5問・5日間の入門コースへ') + '</a></p></div>';
     var b = box.querySelector('[data-miss]'); if (b) b.onclick = function () { start(si, shuffle(miss)); };
     box.querySelector('[data-course]').onclick = function () { ga('xlink_tool', { from: PAGE + '_renshu' }); };

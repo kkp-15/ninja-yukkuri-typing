@@ -3007,6 +3007,17 @@ restoreTextSize();
 restoreKeyboard();
 restoreSound();
 renderStartStats();
+// 2026-12-24 読み物のページから、難しさを決めてすぐ始める（/?lv=home など）。キーボードのない端末では始めない
+(function () {
+  const q = new URLSearchParams(location.search), lv = q.get('lv');
+  if (!['home', 'easy', 'mid', 'normal', 'hard'].includes(lv)) return;
+  q.delete('lv');
+  try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (_) {}
+  if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+  setPracticeCount(5, document.querySelectorAll('.count-btn')[0]);
+  trackEvent('typing_direct_start', {level: lv});
+  startGame(lv);
+})();
 noteVisit();
 adFirst();
 </script>
