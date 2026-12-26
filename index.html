@@ -1190,12 +1190,12 @@ body.has-kbd .touch-note{display:none}
 
     <!-- 2026-12-16 入門コース（ユーザー「入門部分を強化して、初心者が多く流入、何度も利用、口コミしたくなるように」）。
          1日5問×5日。練習した日の数（記録 yukkuriTypingLogV1 の日付）でスタンプを押す。5日で修了証（/shuryo/・印刷できる） -->
-    <section class="course-box hidden" id="course-box" aria-labelledby="course-h">
+    <section class="course-box" id="course-box" aria-labelledby="course-h">
       <p class="course-h" id="course-h">入門コース<small>1日5問・5日間（数分で終わります）</small></p>
-      <ol class="course-stamps" id="course-stamps" aria-label="入門コースの進み具合"></ol>
+      <ol class="course-stamps" id="course-stamps" aria-label="入門コースの進み具合"><li class="now"><span class="st">1日目</span><span>ホームポジション</span></li><li class=""><span class="st">2日目</span><span>はじめて</span></li><li class=""><span class="st">3日目</span><span>はじめて</span></li><li class=""><span class="st">4日目</span><span>すこし長い言葉</span></li><li class=""><span class="st">5日目</span><span>すこし長い言葉</span></li></ol>
       <div class="course-row">
-        <button class="btn-today" type="button" id="btn-course" onclick="startCourse()"></button>
-        <span class="today-desc" id="course-desc"></span>
+        <button class="btn-today" type="button" id="btn-course" data-go="home" onclick="startCourse()">1日目をはじめる（ホームポジション・5問）</button>
+        <span class="today-desc" id="course-desc">はじめての方はここから。指の置き方から順に進みます。</span>
       </div>
     </section>
     <div class="today-box hidden" id="today-box">
@@ -1208,6 +1208,22 @@ body.has-kbd .touch-note{display:none}
         <button class="btn-record" type="button" id="btn-record-start" onclick="openRecord('start')">練習の記録を見る</button>
       </div>
     </div>
+    <script>
+    /* 2026-12-26 画面が飛ばないように、入門コースは「はじめての人」の形で最初から出しておき、記録がある人はここで先に出し分ける。
+       中身（日数・ボタンの文）はこのあと renderStartStats() が正しく入れ直す。COURSE の1日目を変えたら上の文もそろえる */
+    (function(){
+      var log=[]; try{log=JSON.parse(localStorage.getItem('yukkuriTypingLogV1')||'[]')}catch(e){}
+      if(!Array.isArray(log)||!log.length)return;
+      var d=new Date(),z=function(n){return String(n).padStart(2,'0')},t=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()),days=new Set(log.map(function(x){return x.d})).size;
+      var on=days<5||(days===5&&log.some(function(x){return x.d===t})),b=document.getElementById('today-box');
+      document.getElementById('course-box').classList.toggle('hidden',!on);
+      b.classList.remove('hidden'); b.classList.toggle('in-course',on);
+      document.getElementById('btn-today').classList.toggle('hidden',on);
+      document.getElementById('today-desc').classList.toggle('hidden',on);
+      document.getElementById('today-desc').textContent='前回のつづきです。数分で終わります';
+      document.getElementById('best-summary').textContent='練習した日：これまで '+days+'日';
+    })();
+    </script>
 
     <!-- 2026-10-25 レベルのボタンは押すとすぐ始まるので、問題数を先に選べるよう上へ -->
     <section class="practice-settings" aria-labelledby="count-heading">
